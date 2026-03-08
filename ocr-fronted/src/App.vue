@@ -147,50 +147,82 @@ async function doAction(action: () => Promise<AnyRecord>, actionName: string) {
 
 <template>
   <main class="page">
-    <section class="card">
-      <h1>OCR 前端测试面板</h1>
-      <p class="desc">支持以下接口：/health、/ocr/classify、/ocr/classify_base64、/ocr/recognize、/ocr/recognize_base64</p>
+    <section class="panel">
+      <header class="hero">
+        <div>
+          <h1>OCR 前端测试面板</h1>
+          <p class="desc">上传图片后可直接测试后端 OCR 接口，支持文件与 Base64 两种调用方式。</p>
+        </div>
+        <div class="chips">
+          <span class="chip">/health</span>
+          <span class="chip">/ocr/classify</span>
+          <span class="chip">/ocr/classify_base64</span>
+          <span class="chip">/ocr/recognize</span>
+          <span class="chip">/ocr/recognize_base64</span>
+        </div>
+      </header>
 
-      <div class="field">
-        <label for="apiBase">后端地址</label>
-        <input id="apiBase" v-model="apiBase" type="text" placeholder="http://127.0.0.1:8000" />
-      </div>
+      <section class="card">
+        <div class="field">
+          <label for="apiBase">后端地址</label>
+          <input id="apiBase" v-model="apiBase" type="text" placeholder="http://127.0.0.1:8000" />
+        </div>
 
-      <div class="field">
-        <label for="file">上传图片</label>
-        <input id="file" type="file" accept="image/*" @change="onFileChange" />
-      </div>
+        <div class="field">
+          <label for="file">上传图片</label>
+          <div class="file-picker">
+            <input id="file" class="file-input" type="file" accept="image/*" @change="onFileChange" />
+            <label for="file" class="file-btn">选择图片</label>
+            <span class="file-name">{{ selectedFile ? selectedFile.name : '未选择文件' }}</span>
+          </div>
+        </div>
 
-      <div v-if="previewUrl" class="preview-wrap">
-        <img :src="previewUrl" alt="预览图" class="preview" />
-      </div>
+        <div v-if="previewUrl" class="preview-wrap">
+          <img :src="previewUrl" alt="预览图" class="preview" />
+        </div>
+      </section>
 
-      <div class="actions">
-        <button :disabled="loading || healthLoading" @click="callHealth">{{ healthLoading ? '检查中...' : '健康检查' }}</button>
-        <button :disabled="loading || !hasImage" @click="doAction(() => postByFile('/ocr/classify'), '验证码文件识别')">/ocr/classify</button>
-        <button :disabled="loading || !hasImage" @click="doAction(() => postByBase64('/ocr/classify_base64'), '验证码Base64识别')">/ocr/classify_base64</button>
-        <button :disabled="loading || !hasImage" @click="doAction(() => postByFile('/ocr/recognize'), '通用OCR文件识别')">/ocr/recognize</button>
-        <button :disabled="loading || !hasImage" @click="doAction(() => postByBase64('/ocr/recognize_base64'), '通用OCRBase64识别')">/ocr/recognize_base64</button>
-      </div>
+      <section class="card">
+        <h2>接口操作</h2>
+        <div class="actions">
+          <button class="btn ghost" :disabled="loading || healthLoading" @click="callHealth">
+            {{ healthLoading ? '检查中...' : '健康检查' }}
+          </button>
+          <button :disabled="loading || !hasImage" @click="doAction(() => postByFile('/ocr/classify'), '验证码文件识别')">
+            /ocr/classify
+          </button>
+          <button :disabled="loading || !hasImage" @click="doAction(() => postByBase64('/ocr/classify_base64'), '验证码Base64识别')">
+            /ocr/classify_base64
+          </button>
+          <button :disabled="loading || !hasImage" @click="doAction(() => postByFile('/ocr/recognize'), '通用OCR文件识别')">
+            /ocr/recognize
+          </button>
+          <button :disabled="loading || !hasImage" @click="doAction(() => postByBase64('/ocr/recognize_base64'), '通用OCRBase64识别')">
+            /ocr/recognize_base64
+          </button>
+        </div>
 
-      <p v-if="loading" class="info">请求处理中...</p>
-      <p v-if="errorMsg" class="error">{{ errorMsg }}</p>
-      <p v-if="successMsg" class="success">{{ successMsg }}</p>
+        <p v-if="loading" class="info">请求处理中...</p>
+        <p v-if="errorMsg" class="error">{{ errorMsg }}</p>
+        <p v-if="successMsg" class="success">{{ successMsg }}</p>
+      </section>
 
-      <div v-if="resultText" class="result-box">
-        <h3>识别文本</h3>
-        <p class="result-text">{{ resultText }}</p>
-      </div>
+      <section class="result-grid">
+        <div v-if="resultText" class="result-box">
+          <h3>识别文本</h3>
+          <p class="result-text">{{ resultText }}</p>
+        </div>
 
-      <div v-if="resultJson" class="result-box">
-        <h3>返回 JSON</h3>
-        <pre>{{ resultJson }}</pre>
-      </div>
+        <div v-if="resultJson" class="result-box">
+          <h3>返回 JSON</h3>
+          <pre>{{ resultJson }}</pre>
+        </div>
 
-      <div v-if="healthInfo" class="result-box">
-        <h3>健康检查结果</h3>
-        <pre>{{ prettyJson(healthInfo) }}</pre>
-      </div>
+        <div v-if="healthInfo" class="result-box">
+          <h3>健康检查结果</h3>
+          <pre>{{ prettyJson(healthInfo) }}</pre>
+        </div>
+      </section>
     </section>
   </main>
 </template>
@@ -203,90 +235,192 @@ async function doAction(action: () => Promise<AnyRecord>, actionName: string) {
 .page {
   min-height: 100vh;
   margin: 0;
-  padding: 24px;
-  background: linear-gradient(135deg, #f5f7ff, #edf4ff);
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
+  padding: 28px;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(73, 122, 255, 0.2), transparent 35%),
+    radial-gradient(circle at 85% 10%, rgba(109, 82, 255, 0.15), transparent 30%),
+    linear-gradient(135deg, #f3f7ff, #eef2ff 48%, #f6f4ff);
   font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: #1f2a44;
 }
 
-.card {
-  width: min(920px, 100%);
-  background: #fff;
-  border-radius: 16px;
-  box-shadow: 0 12px 32px rgba(57, 84, 147, 0.12);
-  padding: 24px;
+.panel {
+  width: min(1080px, 100%);
+  margin: 0 auto;
+}
+
+.hero {
+  margin-bottom: 16px;
+  padding: 20px;
+  border-radius: 18px;
+  border: 1px solid rgba(145, 168, 255, 0.28);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(8px);
 }
 
 h1 {
-  margin: 0 0 8px;
-  font-size: 28px;
-  color: #18233a;
+  margin: 0;
+  font-size: 30px;
+  font-weight: 800;
+  color: #15213b;
 }
 
 .desc {
-  margin: 0 0 20px;
-  color: #596780;
+  margin: 10px 0 0;
+  color: #5b6781;
+}
+
+.chips {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: #364c83;
+  background: #edf2ff;
+  border: 1px solid #d6e1ff;
+}
+
+.card {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #e6ecfb;
+  box-shadow: 0 10px 30px rgba(42, 64, 112, 0.08);
+  padding: 18px;
+  margin-bottom: 14px;
+}
+
+h2 {
+  margin: 0 0 14px;
+  font-size: 18px;
 }
 
 .field {
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 label {
   display: inline-block;
   margin-bottom: 6px;
   font-weight: 600;
-  color: #27344d;
+  color: #2b3856;
 }
 
-input[type='text'],
-input[type='file'] {
+input[type='text'] {
   width: 100%;
-  border: 1px solid #d4dded;
-  border-radius: 10px;
+  border: 1px solid #d7e0f4;
+  border-radius: 12px;
   padding: 10px 12px;
   font-size: 14px;
+  background: #fafcff;
+}
+
+input[type='text']:focus {
+  outline: none;
+  border-color: #6f8cff;
+  box-shadow: 0 0 0 3px rgba(111, 140, 255, 0.16);
+}
+
+.file-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid #d7e0f4;
+  border-radius: 12px;
+  background: #fafcff;
+}
+
+.file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.file-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #3c63ff, #6f5bff);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  margin: 0;
+}
+
+.file-btn:hover {
+  filter: brightness(1.05);
+}
+
+.file-name {
+  color: #5b6781;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .preview-wrap {
-  margin: 14px 0;
+  margin-top: 12px;
 }
 
 .preview {
   max-width: 100%;
-  max-height: 240px;
+  max-height: 280px;
   border-radius: 12px;
   border: 1px solid #e4e9f5;
 }
 
 .actions {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 10px;
-  margin: 16px 0;
 }
 
 button {
   border: none;
-  border-radius: 10px;
-  background: #315efb;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #3c63ff, #6f5bff);
   color: #fff;
-  padding: 10px 12px;
+  padding: 11px 12px;
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 700;
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(60, 99, 255, 0.28);
 }
 
 button:disabled {
-  background: #9eb1ee;
+  background: #aebbea;
   cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn.ghost {
+  background: #edf2ff;
+  color: #304a8b;
+  border: 1px solid #cfdbff;
 }
 
 .info,
 .error,
 .success {
-  margin: 8px 0;
+  margin: 10px 0 0;
   font-size: 14px;
 }
 
@@ -295,15 +429,20 @@ button:disabled {
 }
 
 .success {
-  color: #1f8b4c;
+  color: #1c8f4a;
+}
+
+.result-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
 }
 
 .result-box {
-  margin-top: 14px;
   padding: 14px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #f8faff;
-  border: 1px solid #e4ecfb;
+  border: 1px solid #e3ebfb;
 }
 
 h3 {

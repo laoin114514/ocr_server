@@ -4,6 +4,7 @@ from typing import Any, Optional
 
 import ddddocr
 from fastapi import FastAPI, File, UploadFile
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from PIL import Image
@@ -54,6 +55,9 @@ def success_response(data: Optional[dict[str, Any]] = None, message: str = "") -
 def error_response(message: str, data: Optional[dict[str, Any]] = None) -> ApiResponse:
     return ApiResponse(sucess=False, message=message, data=data or {})
 
+@app.get("/")
+def frontend_index():
+    return FileResponse(Path(__file__).parent / "ocr-fronted/dist/index.html")
 
 @app.get("/health", response_model=ApiResponse)
 def health_check() -> ApiResponse:
