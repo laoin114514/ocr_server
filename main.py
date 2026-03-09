@@ -25,6 +25,7 @@ app.add_middleware(
     allow_origins=[
         f"http://localhost:{BACKEND_PORT}",
         f"http://127.0.0.1:{BACKEND_PORT}",
+        f"http://210.36.22.245:8765"
     ],
     allow_credentials=True,
     allow_methods=["*"],
