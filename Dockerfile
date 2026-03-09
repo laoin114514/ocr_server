@@ -1,3 +1,13 @@
+# ========= 前端构建阶段 =========
+FROM node:20-alpine AS frontend-builder
+
+WORKDIR /web
+COPY ocr-fronted/package*.json ./
+RUN npm ci
+COPY ocr-fronted/ ./
+RUN npm run build
+
+# ========= 后端运行阶段 =========
 FROM python:3.11-slim
 
 WORKDIR /app
@@ -15,8 +25,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 拷贝项目代码（含 models 与前端 dist）
-COPY . .
+# 拷贝后端代码
+COPY main.py ./
+COPY ocr_service.py ./
+COPY models ./models
+
+# 拷贝前端构建产物到后端约定目录
+COPY --from=frontend-builder /web/dist ./ocr-fronted/dist
 
 EXPOSE 8000
 
