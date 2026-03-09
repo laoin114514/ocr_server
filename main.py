@@ -4,13 +4,16 @@ from typing import Any, Optional
 
 import ddddocr
 from fastapi import FastAPI, File, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from PIL import Image
 
 from ocr_service import OCRService
 
+BACKEND_PORT = 8000
+FRONTEND_PORT = 5173
 # 兼容 Pillow 10+：Image.ANTIALIAS 被移除，回退到 LANCZOS
 if not hasattr(Image, "ANTIALIAS"):
     Image.ANTIALIAS = Image.Resampling.LANCZOS
@@ -20,8 +23,8 @@ app = FastAPI(title="OCR API", version="1.2.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
+        f"http://localhost:{BACKEND_PORT}",
+        f"http://127.0.0.1:{BACKEND_PORT}",
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -35,7 +38,11 @@ ocr = ddddocr.DdddOcr()
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_DIR = BASE_DIR / "models"
 MODEL_VERSION = "v5"
+FRONTEND_DIST_DIR = BASE_DIR / "ocr-fronted" / "dist"
 rapid_ocr = OCRService(model_dir=MODEL_DIR, model_version=MODEL_VERSION)
+
+if FRONTEND_DIST_DIR.exists():
+    app.mount("/assets", StaticFiles(directory=FRONTEND_DIST_DIR / "assets"), name="frontend_assets")
 
 
 class ApiResponse(BaseModel):
@@ -57,7 +64,18 @@ def error_response(message: str, data: Optional[dict[str, Any]] = None) -> ApiRe
 
 @app.get("/")
 def frontend_index():
-    return FileResponse(Path(__file__).parent / "ocr-fronted/dist/index.html")
+    index_file = FRONTEND_DIST_DIR / "index.html"
+    if index_file.exists():
+        return FileResponse(index_file)
+
+    return JSONResponse(
+        status_code=503,
+        content={
+            "sucess": False,
+            "message": "前端未构建，请先在 ocr-fronted 目录执行 npm run build",
+            "data": {},
+        },
+    )
 
 @app.get("/health", response_model=ApiResponse)
 def health_check() -> ApiResponse:
@@ -185,5 +203,5 @@ def recognize_text_base64(payload: Base64ImageRequest) -> ApiResponse:
 
 if __name__ == "__main__":
     import uvicorn
-
+    print(f"\n===================== WebUI: http://localhost:{BACKEND_PORT} ======================================\n")
     uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
