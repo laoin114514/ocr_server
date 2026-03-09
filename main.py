@@ -204,4 +204,4 @@ def recognize_text_base64(payload: Base64ImageRequest) -> ApiResponse:
 if __name__ == "__main__":
     import uvicorn
     print(f"\n===================== WebUI: http://localhost:{BACKEND_PORT} ======================================\n")
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("main:app", host="0.0.0.0", port=BACKEND_PORT, reload=True)
