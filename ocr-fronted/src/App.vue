@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 
 type AnyRecord = Record<string, unknown>
 
-const apiBase = ref('http://127.0.0.1:8000')
+const apiBase = ref('http://210.36.22.245:8765')
 const selectedFile = ref<File | null>(null)
 const previewUrl = ref('')
 const imageBase64 = ref('')
