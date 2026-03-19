@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 
 type AnyRecord = Record<string, unknown>
 
-const apiBase = ref(window.location.origin)
+const apiBase = ref("https://acm.gxu.edu.cn/ocr")
 const selectedFile = ref<File | null>(null)
 const previewUrl = ref('')
 const imageBase64 = ref('')
@@ -80,6 +80,7 @@ function extractAxiosError(error: unknown, fallback: string) {
 }
 
 async function callHealth() {
+  console.log('请求根目录', apiBase.value)
   resetMessages()
   healthLoading.value = true
   try {
@@ -165,7 +166,7 @@ async function doAction(action: () => Promise<AnyRecord>, actionName: string) {
       <section class="card">
         <div class="field">
           <label for="apiBase">后端地址</label>
-          <input id="apiBase" v-model="apiBase" type="text" placeholder="http://127.0.0.1:8000" />
+          <input id="apiBase" v-model="apiBase" type="text" placeholder="输入后端地址" />
         </div>
 
         <div class="field">
